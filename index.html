@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cubo X Cubo</title>
+<meta name="claude:search" content="Cubo X Cubo: app de algoritmos de cubo mágico 3x3x3 com sete métodos, animação 3D, níveis de aprendizagem de 0 a 3, edição e grupos.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1b2a72"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cubo X Cubo"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0f6;--card:#fff;--ink:#17182b;--mut:#62657d;--acc:#2348d8;--ok:#15934f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15162a;--card:#21233d;--ink:#eef0ff;--mut:#a4a7c6;--acc:#8aa2ff;--ok:#4fd18b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#15162a;--card:#21233d;--ink:#eef0ff;--mut:#a4a7c6;--acc:#8aa2ff;--ok:#4fd18b;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}h1{margin:0;font-size:2rem}h2{font-size:1.15rem;margin:22px 0 8px}
+select,input,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid #8886;border-radius:8px;padding:8px;max-width:100%}
+button{cursor:pointer}.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.alg{background:var(--card);border-radius:12px;padding:10px;margin-bottom:8px}.alg b{display:block}
+code{display:block;color:var(--mut);margin:4px 0;overflow-wrap:anywhere}
+.on{background:var(--ok);color:#fff}progress{width:100%;accent-color:var(--ok)}
+dialog{background:var(--bg);color:var(--ink);border:0;border-radius:16px;width:min(440px,94vw)}
+canvas{width:100%;max-width:300px;display:block;margin:auto}label{display:block;margin:6px 0}label input{width:100%}
+.thumb{width:130px;margin:0}[hidden]{display:none!important}.met{display:block;width:100%;text-align:left;margin-bottom:8px;padding:14px;border-radius:12px}
+main{padding:20px 16px 40px}
+h1{font-size:2.5rem;line-height:1;letter-spacing:-.03em}
+#home h1::after{content:"";display:block;height:10px;margin-top:14px;border-radius:5px;background:linear-gradient(90deg,#ffd500 0 16.6%,#009b48 0 33.3%,#ff7a00 0 50%,#c41e3a 0 66.6%,#0051ba 0 83.3%,#fff 0)}
+#mets{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.met{--k:#009b48;border:0;border-left:12px solid var(--k);margin:0 0 10px;box-shadow:0 3px 0 #0002}
+#mets .met{margin:0}.met:nth-child(6n+2){--k:#ff7a00}.met:nth-child(6n+3){--k:#c41e3a}.met:nth-child(6n+4){--k:#0051ba}.met:nth-child(6n+5){--k:#ffd500}.met:nth-child(6n){--k:#8b5cf6}
+.met b{font-size:1.3rem}.met div{color:var(--mut)}.met progress{height:8px;accent-color:var(--k)}
+.met:active,.alg button:active{transform:translateY(2px)}
+h2{font-size:1.5rem}
+.alg{border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 3px 0 #0002;text-align:center}
+.alg b{font-size:1.2rem}
+code{font:700 1.05rem/1.5 "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);background:var(--bg);border-radius:10px;padding:8px;word-spacing:.25em}
+.thumb{display:block;width:150px;margin:10px auto}
+.alg .row{justify-content:center}
+.alg .row button{min-width:48px;min-height:44px;font-weight:700}
+.alg .row button:last-child{flex-basis:100%;background:var(--acc);color:var(--bg);border:0}
+button.on{background:#6b6f85;color:#fff;border-color:transparent}
+button[aria-label="Nível 1"].on{background:#c41e3a}button[aria-label="Nível 2"].on{background:#ffd500;color:#17182b}button[aria-label="Nível 3"].on{background:#15803d}
+#q{flex:1;min-width:140px}#back{border-radius:99px;padding:8px 16px;margin-bottom:14px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+dialog::backdrop{background:#0009}
+.hero{background:linear-gradient(145deg,#1b2a72,#4b238f);color:#fff;border-radius:26px;padding:20px;text-align:center;overflow:hidden}
+#home .hero h1::after{display:none}.hero p{margin:8px 0 0}.hero .pic{filter:drop-shadow(0 14px 12px #0008);animation:fl 1.4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-8px)}}@media(prefers-reduced-motion:reduce){.hero .pic{animation:none}}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.modes button{border:0;border-radius:20px;padding:18px;font-weight:700;color:#fff;background:#0051ba}.modes #goR{background:#a8172f}
+.modes svg{display:block;width:56px;height:56px;margin:0 auto 8px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round}
+.met{overflow:hidden;min-height:112px}.met .pic,.met .thumb{float:right;margin:0 0 4px 10px}.met .thumb{width:80px}.met progress{clear:none;width:55%}
+#case .row button:last-child{flex-basis:auto}#case .row button:last-child:not(.on){background:var(--card);color:var(--ink);border:1px solid #8886}
+#pv .row{justify-content:center}#pv .row button{min-width:46px;min-height:42px}#pv small{display:block}
+#tm{text-align:center}#pv{display:block;margin:10px auto}
+.vid{display:block;background:#c4170c;color:#fff;font-weight:700;text-align:center;text-decoration:none;border-radius:16px;padding:14px;margin:0 0 12px}
+</style></head><body><main id="home"><header class="hero"><div id="hero"></div><h1>Cubo X Cubo</h1><p>Aprenda, treine e bata seus tempos.</p></header><div class="row modes"><button id="goT"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="17"/><path d="M24 27V16M18 4h12M24 4v6M37 13l4-4"/></svg>Embaralhamento e Cronômetro</button><button id="goR"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="3"/></svg>Treinador</button></div><h2>Métodos</h2><div id="mets"></div></main><main id="app" hidden>
+<button id="back">Voltar ao início</button>
+<h1>Cubo X Cubo</h1><p id="st"></p><progress id="pg" max="1" value="0"></progress>
+<div class="row"><select id="m"></select><select id="f"><option value="">Todos os níveis</option><option value="0">0: não sei</option><option value="1">1: um pouco</option><option value="2">2: mediano</option><option value="3">3: completo</option></select><input id="q" placeholder="Buscar"><button id="add">Novo algoritmo</button></div>
+<div id="list"></div></main>
+<dialog id="d"><canvas id="c" width="600" height="600"></canvas>
+<div id="now" style="text-align:center;min-height:1.5em"></div>
+<div class="row"><button id="play">Tocar</button><button id="step">Passo</button><button id="rs">Reiniciar</button><a id="yt" target="_blank" rel="noopener" style="color:var(--acc)">Ver vídeos no YouTube</a></div>
+<label>Nome<input id="en"></label><label>Algoritmo<input id="ea" autocapitalize="off"></label><label>Grupo<input id="eg" list="gl"></label><datalist id="gl"></datalist><label>Link do seu vídeo (https)<input id="ev"></label>
+<div class="row"><button id="save">Salvar</button><button id="del">Excluir</button><button id="x">Fechar</button></div></dialog>
+<script>
+const M=["Camadas (iniciante)","CFOP","Roux","ZZ","Petrus","Cantos primeiro","Old Pochmann (às cegas)"];
+const B=[];
+const add=(m,g,s)=>s.trim().split("\n").forEach((l,i)=>{let[n,a]=l.split("=");if(!a){a=n;n=g+" "+(i+1)}B.push({id:m+g+i,m,g,n:n.trim(),a:a.trim()})});
+const sune="R U R' U R U2 R'",anti="R U2 R' U' R U' R'";
+add(0,"1ª e 2ª camada",`Encaixar canto=R U R' U'
+Meio à direita=U R U' R' U' F' U F
+Meio à esquerda=U' L' U L U F U' F'`);
+add(0,"Última camada",`Cruz amarela=F R U R' U' F'
+Orientar (Sune)=${sune}
+Posicionar cantos=U R U' L' U R' U' L
+Posicionar meios=R U' R U R U R U' R' U' R2`);
+add(1,"OLL",`R U2 R2 F R F' U2 R' F R F'
+F R U R' U' F' f R U R' U' f'
+f R U R' U' f' U' F R U R' U' F'
+f R U R' U' f' U F R U R' U' F'
+r' U2 R U R' U r
+r U2 R' U' R U' r'
+r U R' U R U2 r'
+r' U' R U' R' U2 r
+R U R' U' R' F R2 U R' U' F'
+R U R' U R' F R F' R U2 R'
+r U R' U R' F R F' R U2 r'
+M' R' U' R U' R' U2 R U' M
+F U R U' R2 F' R U R U' R'
+R' F R U R' F' R F U' F'
+r' U' r R' U' R U r' U r
+r U r' R U R' U' r U' r'
+R U R' U R' F R F' U2 R' F R F'
+r U R' U R U2 r2 U' R U' R' U2 r
+M U R U R' U' M' R' F R F'
+M U R U R' U' M2 U R U' r'
+R U2 R' U' R U R' U' R U' R'
+R U2 R2 U' R2 U' R2 U2 R
+R2 D' R U2 R' D R U2 R
+r U R' U' r' F R F'
+F' r U R' U' r' F R
+${anti}
+${sune}
+r U R' U' M U R U' R'
+R U R' U' R U' R' F' U' F R U R'
+F R' F R2 U' R' U' R U R' F2
+R' U' F U R U' R' F' R
+L U F' U' L' U L F L'
+R U R' U' R' F R F'
+R U R2 U' R' F R U R U' F'
+R U2 R2 F R F' R U2 R'
+L' U' L U' L' U L U L F' L' F
+F R' F' R U R U' R'
+R U R' U R U' R' U' R' F R F'
+L F' L' U' L U F U' L'
+R' F R U R' U' F' U R
+R U R' U R U2 R' F R U R' U' F'
+R' U' R U' R' U2 R F R U R' U' F'
+F' U' L' U L F
+F U R U' R' F'
+F R U R' U' F'
+R' U' R' F R F' U R
+R' U' R' F R F' R' F R F' U R
+F R U R' U' R U R' U' F'
+r U' r2 U r2 U r2 U' r
+r' U r2 U' r2 U' r2 U r'
+F U R U' R' U R U' R' F'
+R U R' U R U' B U' B' R'
+r' U' R U' R' U R U' R' U2 r
+r U R' U R U' R' U R U2 r'
+R U2 R2 U' R U' R' U2 F R F'
+r' U' r U' R' U R U' R' U R r' U r
+R U R' U' M' U R U' r'`);
+add(1,"PLL",`Ua=M2 U M U2 M' U M2
+Ub=M2 U' M U2 M' U' M2
+H=M2 U M2 U2 M2 U M2
+Z=M' U M2 U M2 U M' U2 M2
+Aa=x R' U R' D2 R U' R' D2 R2 x'
+Ab=x R2 D2 R U R' D2 R U' R x'
+E=x' R U' R' D R U R' D' R U R' D R U' R' D' x
+F=R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R
+Ga=R2 U R' U R' U' R U' R2 U' D R' U R D'
+Gb=R' U' R U D' R2 U R' U R U' R U' R2 D
+Gc=R2 U' R U' R U R' U R2 U D' R U' R' D
+Gd=R U R' U' D R2 U' R U' R' U R' U R2 D'
+Ja=R' U L' U2 R U' R' U2 R L
+Jb=R U R' F' R U R' U' R' F R2 U' R'
+Na=R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'
+Nb=R' U R U' R' F' U' F R U R' F R' F' R U' R
+Ra=R U' R' U' R U R D R' U' R D' R' U2 R'
+Rb=R' U2 R U2 R' F R U R' U' R' F' R2
+T=R U R' U' R' F R2 U' R' U' R U R' F'
+V=R' U R' U' y R' F' R2 U' R' U R' F R F
+Y=F R U' R' U' R U R' F' R U R' U' R' F R F'`);
+add(2,"CMLL",`O (troca adjacente)=R U R' F' R U R' U' R' F R2 U' R'
+H=R U R' U R U' R' U R U2 R'
+Sune=${sune}
+Anti-Sune=${anti}
+Pi=F R U R' U' R U R' U' F'
+T=R U R' U' R' F R F'
+U=R2 D R' U2 R D' R' U2 R'
+L=F R' F' R U R U' R'`);
+add(2,"LSE",`Orientar 4 arestas=M' U M
+Orientar 2 arestas=M' U M' U M' U2 M U M U M
+Trocar fatia M=M2 U2 M2 U2`);
+add(3,"EOLine e F2L",`Inverter arestas (frente)=F R U R' F'
+Bloco direito=R U R' U' R U R'`);
+add(3,"Última camada",`Sune=${sune}
+Anti-Sune=${anti}
+Ua=M2 U M U2 M' U M2
+T=R U R' U' R' F R2 U' R' U' R U R' F'`);
+add(4,"Arestas e F2L",`Orientar arestas=F' U' F
+Estender bloco=R U' R' U2 R U R'`);
+add(4,"Última camada",`Orientar (Sune)=${sune}
+Cantos (Niklas)=U R U' L' U R' U' L
+Arestas=R U' R U R U R U' R' U' R2`);
+add(5,"Cantos",`Orientar (Sune)=${sune}
+Orientar (T)=R U R' U' R' F R F'
+Permutar adjacente=R U R' F' R U R' U' R' F R2 U' R'
+Permutar diagonal=F R U' R' U' R U R' F' R U R' U' R' F R F'`);
+add(5,"Arestas",`Ciclo na fatia M=M' U2 M U2
+Orientar arestas=M' U M' U M' U2 M U M U M`);
+add(6,"Trocas",`Arestas (T)=R U R' U' R' F R2 U' R' U' R U R' F'
+Cantos (Y modificada)=R U' R' U' R U R' F' R U R' U' R' F R
+Paridade (Ra)=R U' R' U' R U R D R' U' R D' R' U2 R'
+Arestas (Ja)=R' U L' U2 R U' R' U2 R L
+Arestas (Jb)=R U R' F' R U R' U' R' F R2 U' R'`);
+
+const $=i=>document.getElementById(i);
+let S={e:{},c:[]},ref=null,cur,del=0,grp=null;
+try{S=JSON.parse(localStorage.cubo)||S}catch(e){}
+let chain=Promise.resolve();
+function persist(){try{localStorage.cubo=JSON.stringify(S)}catch(e){}if(ref){const s=JSON.stringify(S);chain=chain.then(()=>ref.set({s})).catch(()=>{$("st").textContent="Não foi possível salvar na nuvem."})}}
+const all=()=>B.concat(S.c).map(a=>({...a,l:0,...S.e[a.id]})).filter(a=>!a.x);
+const el=(t,x,p)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e};
+M.forEach((m,i)=>$("m").add(new Option(m,i)));$("m").value=1;
+function render(){
+const A=all().filter(a=>a.m==$("m").value),q=$("q").value.toLowerCase(),f=$("f").value;
+const done=A.filter(a=>a.l==3).length;$("pg").value=done/(A.length||1);$("st").textContent=`${done} de ${A.length} completos neste método`;
+$("back").textContent=grp===null?"Voltar ao início":"Voltar às etapas";
+if(grp===null){const L=$("list");L.textContent="";vid(L,M[$("m").value]);new Set(A.map(a=>a.g)).forEach(g=>{const z=A.filter(a=>a.g==g),b=el("button","",L);b.className="met";el("b","Aprender "+g,b);el("div",`${z.filter(a=>a.l==3).length} de ${z.length} completos`,b);thumb(z[0],b);b.prepend(b.lastChild);b.onclick=()=>{grp=g;$("q").value="";$("f").value="";render();scrollTo(0,0)}});home();return}
+const G={};A.filter(a=>a.g==grp).filter(a=>(f===""||a.l==f)&&(a.n+a.g+a.a).toLowerCase().includes(q)).forEach(a=>(G[a.g]??=[]).push(a));
+const L=$("list");L.textContent=Object.keys(G).length?"":"Nenhum algoritmo com esse filtro.";vid(L,M[$("m").value]+" — "+grp);
+for(const g in G){el("h2",`${g} (${G[g].length})`,L);for(const a of G[g]){const d=el("div","",L);d.className="alg";el("b",a.n,d);el("code",a.a,d);thumb(a,d);const r=el("div","",d);r.className="row";
+[0,1,2,3].forEach(n=>{const b=el("button",n,r);b.className=a.l==n?"on":"";b.ariaLabel="Nível "+n;b.onclick=()=>{S.e[a.id]={...S.e[a.id],l:n};persist();render()}});
+el("button","Assistir / editar",r).onclick=()=>open(a)}}home()}
+function pic(d,alg,w){const c=document.createElement("canvas"),old=st,oa=an;c.width=c.height=w*2;c.style.width=w+"px";c.className="pic";c.ariaHidden="true";d.prepend(c);setup(alg,"full");an=null;draw(c);st=old;an=oa}
+const PAT=["R U R' U R U2 R'","M2 E2 S2","U D' R L' F B' U D'","M' U2 M U2","R2 L2 U2 D2 F2 B2","F R U R' U' F'","r U R' U' r' F R F'"];
+function home(){const H=$("mets");H.textContent="";M.forEach((m,k)=>{const A=all().filter(a=>a.m==k),n=A.filter(a=>a.l==3).length,b=el("button","",H);b.className="met";el("b",m,b);el("div",`${n} de ${A.length} completos`,b);const p=el("progress","",b);p.max=A.length||1;p.value=n;pic(b,PAT[k],84);b.onclick=()=>{$("m").value=k;$("q").value="";$("f").value="";grp=null;show(true);render()}})}
+function vid(L,t){const a=el("a","▶ Ver vídeos no YouTube: "+t,L);a.className="vid";a.target="_blank";a.rel="noopener";a.href="https://www.youtube.com/results?search_query="+encodeURIComponent("cubo mágico 3x3 "+(t.includes("—")?t.split(" — ")[1]+" ":"")+"como funciona método "+M[$("m").value].replace(/ \(.*\)/,""))}
+function show(v){if($("extra"))$("extra").hidden=true;$("home").hidden=v;$("app").hidden=!v;scrollTo(0,0)}
+$("back").onclick=()=>{if(grp===null)show(false);else{grp=null;render();scrollTo(0,0)}};
+function thumb(a,d){const c=el("canvas","",d),old=st,oa=an;c.width=c.height=260;c.className="thumb";c.ariaLabel="Caso: "+a.n;setup(a.a,a.id);an=null;if(["OLL","PLL","CMLL","Última camada"].includes(B.find(z=>z.id==a.id)?.g))top2d(c);else draw(c);st=old;an=oa}
+
+const R={R:[0,[1],-1],L:[0,[-1],1],U:[1,[1],-1],D:[1,[-1],1],F:[2,[1],-1],B:[2,[-1],1],M:[0,[0],1],E:[1,[0],1],S:[2,[0],-1],x:[0,[-1,0,1],-1],y:[1,[-1,0,1],-1],z:[2,[-1,0,1],-1],r:[0,[0,1],-1],l:[0,[-1,0],1],u:[1,[0,1],-1],d:[1,[-1,0],1],f:[2,[0,1],-1],b:[2,[-1,0],1]};
+const parse=s=>(s.match(/[RLUDFB]w?[2']*|[MESxyzrludfb][2']*/g)||[]).map(t=>{const k=t[1]=="w"?t[0].toLowerCase():t[0];return{t,k,q:(t.includes("2")?2:1)*(t.includes("'")&&!t.includes("2")?-1:1)}});
+const rot=(v,a,t)=>{const b=(a+1)%3,c=(a+2)%3,o=[...v];o[b]=v[b]*Math.cos(t)-v[c]*Math.sin(t);o[c]=v[b]*Math.sin(t)+v[c]*Math.cos(t);return o};
+let st=[],mv=[],i=0,an=null,playing=false;
+function turn(m,sg){const[a,l,d]=R[m.k],t=d*m.q*sg*Math.PI/2;st.forEach(s=>{if(l.includes(Math.round(s.p[a]))){s.p=rot(s.p,a,t).map(Math.round);s.n=rot(s.n,a,t).map(Math.round)}})}
+function reset(){an=null;playing=false;i=0;mv=setup($("ea").value,cur.id);label();draw()}
+function top2d(c){const x=c.getContext("2d");st.filter(s=>s.p[1]==1).forEach(s=>{const up=s.n[1]==1,w=up?56:s.n[0]?16:56,h=up?56:s.n[2]?16:56,cx=130+s.p[0]*60+s.n[0]*42,cy=130+s.p[2]*60+s.n[2]*42;x.fillStyle=s.col;x.fillRect(cx-w/2,cy-h/2,w,h);x.strokeStyle="#111";x.lineWidth=3;x.strokeRect(cx-w/2,cy-h/2,w,h)})}
+function kind(id){const b=B.find(z=>z.id==id);if(!b)return"mov";const{g,n,m}=b;
+if(g=="CMLL")return"cmll";if(m==6)return"mov";if(n=="Cruz amarela")return"yelE";
+if(g=="OLL"||/^Orientar( \(|$)|Sune/.test(n)&&!/arestas/.test(n))return"yel";
+if(n=="Encaixar canto")return"lowC";if(/^Meio /.test(n))return"lowE";
+if(/arestas/i.test(n)&&/F2L/.test(g))return"edge";if(/F2L/.test(g))return"low";
+if(/cantos/i.test(n)||g=="Cantos")return"corn";if(/meios|arestas/i.test(n)||g=="Arestas"||g=="LSE")return"edge";return"mov"}
+function setup(alg,id){st=[];
+[[1,1,"#ffd500"],[1,-1,"#fff"],[2,1,"#009b48"],[2,-1,"#0051ba"],[0,1,"#ff7a00"],[0,-1,"#c41e3a"]].forEach(([a,d,col])=>{for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){const p=[0,0,0],n=[0,0,0];p[a]=d;n[a]=d;p[(a+1)%3]=u;p[(a+2)%3]=v;st.push({p,n,col,p0:[...p],n0:[...n]})}});
+const seq=parse(alg);[...seq].reverse().forEach(m=>turn(m,-1));
+const at=c=>st.find(s=>s.col==c&&s.p0.filter(v=>v).length==1).p,go=k=>turn({k,q:1},1);
+for(let k=0;k<4&&at("#ffd500")[1]!=1;k++)go("x");for(let k=0;k<4&&at("#ffd500")[1]!=1;k++)go("z");for(let k=0;k<4&&at("#009b48")[2]!=1;k++)go("y");
+st.forEach(s=>{const center=s.p0.filter(v=>v).length==1,moved=String(s.p)!=String(s.p0)||String(s.n)!=String(s.n0);const k=kind(id),t=s.p0.filter(v=>v).length,low=s.p0[1]<1,y=s.col=="#ffd500";
+const use={yel:y,yelE:y&&t<3,cmll:center||t==3&&!low,lowC:center||moved&&low&&t==3,lowE:center||moved&&low&&t==2,low:center||moved&&low,edge:center||moved&&t==2,corn:center||moved&&t==3,mov:center||moved}[k];
+const pair=String(s.p0)=="1,-1,1"||String(s.p0)=="1,0,1";
+const f2l=B.find(z=>z.id==id)?.g=="F2L";
+if(id!="full"&&(f2l?!(pair||center&&(s.col=="#009b48"||s.col=="#ff7a00")):!use))s.col="#5a5d66"});return seq}
+const label=()=>$("now").textContent=mv.map((m,k)=>k==i?`[${m.t}]`:m.t).join(" ");
+let yaw=-.65,pitch=.5;const view=v=>rot(rot(v,1,yaw),0,pitch);
+function draw(cv=$("c")){const x=cv.getContext("2d"),z=cv.width/600;x.setTransform(z,0,0,z,0,0);x.clearRect(0,0,600,600);
+st.map(s=>{const a=s.n.findIndex(v=>v),b=(a+1)%3,c=(a+2)%3;
+let pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{const q=s.p.map((w,k)=>w+s.n[k]*.5);q[b]+=u*.46;q[c]+=v*.46;return q}),n=s.n;
+if(an){const[ax,l,d]=R[an.m.k];if(l.includes(s.p[ax])){const t=d*an.m.q*an.f*Math.PI/2;pts=pts.map(q=>rot(q,ax,t));n=rot(n,ax,t)}}
+pts=pts.map(view);return{pts,col:s.col,z:pts.reduce((z,q)=>z+q[2],0),vis:view(n)[2]>0}}).sort((a,b)=>a.z-b.z).forEach(o=>{x.beginPath();o.pts.forEach(q=>x.lineTo(300+q[0]*115,300-q[1]*115));x.closePath();x.fillStyle=o.col;x.strokeStyle="#111";x.lineWidth=7;x.stroke();x.fill()})}
+function next(){if(an||i>=mv.length){playing=false;return}const m=mv[i],t0=performance.now(),me=an={m,f:0};
+const tick=t=>{if(an!==me)return;me.f=Math.max(0,Math.min(1,(t-t0)/450));if(me.f<1){draw();requestAnimationFrame(tick)}else{an=null;turn(m,1);i++;label();draw();if(playing)next()}};requestAnimationFrame(tick)}
+function open(a){cur=a;del=0;$("del").textContent="Excluir";$("en").value=a.n;$("ea").value=a.a;$("eg").value=a.g;$("ev").value=a.v||"";
+$("gl").textContent="";new Set(all().map(z=>z.g)).forEach(g=>$("gl").append(new Option(g,g)));
+const mine=/^https:\/\//.test(a.v||"");$("yt").href=mine?a.v:"https://www.youtube.com/results?search_query="+encodeURIComponent(`cubo mágico ${M[a.m]} ${a.n} ${a.a}`);$("yt").textContent=mine?"Abrir meu vídeo":"Buscar vídeos no YouTube";
+if(!$("d").open)$("d").showModal();reset()}
+$("play").onclick=()=>{if(i>=mv.length)reset();playing=true;next()};
+$("step").onclick=()=>{playing=false;next()};$("rs").onclick=reset;$("ea").onchange=reset;
+$("x").onclick=()=>{playing=false;an=null;$("d").close()};
+$("save").onclick=()=>{const v={n:$("en").value.trim()||"Sem nome",a:$("ea").value.trim(),g:$("eg").value.trim()||"Sem grupo",v:$("ev").value.trim()};
+if(cur.new){S.c.push({id:cur.id,m:cur.m,...v});cur.new=false}else S.e[cur.id]={...S.e[cur.id],...v};persist();render();$("x").onclick()};
+$("del").onclick=()=>{if(!del){del=1;$("del").textContent="Tocar de novo para excluir";return}if(!cur.new){S.e[cur.id]={...S.e[cur.id],x:1};persist();render()}$("x").onclick()};
+$("add").onclick=()=>open({new:true,id:"c"+Date.now(),m:+$("m").value,n:"",a:"",g:grp||"Meus algoritmos"});
+$("f").onchange=$("q").oninput=render;$("m").onchange=()=>{grp=null;render()};
+function f2lCases(){const base=[];[[1,-1,1],[1,0,1]].forEach(p=>p.forEach((v,a)=>{if(v){const n=[0,0,0];n[a]=v;base.push({p,n})}}));
+const run=(s,seq,sg)=>{st=s.map(o=>({p:[...o.p],n:[...o.n]}));seq.forEach(m=>turn(m,sg));return st},key=s=>s.map(o=>o.p+"/"+o.n).join(";");
+const macros=["U","U'","U2","R U R'","R U' R'","R U2 R'","F' U F","F' U' F","F' U2 F"].map(parse);
+const Q=[{s:base,a:[]}],seen=new Set,cls=new Set,out=[];
+const cl=s=>[0,1,2,3].map(k=>key(run(s,parse("U ".repeat(k)),1))).sort()[0];cls.add(cl(base));
+while(Q.length){Q.sort((x,y)=>x.a.length-y.a.length);const{s,a}=Q.shift(),k=key(s);if(seen.has(k))continue;seen.add(k);
+const c=cl(s);if(!cls.has(c)){cls.add(c);out.push(a)}
+macros.forEach(m=>Q.push({s:run(s,[...m].reverse(),-1),a:[...m,...a]}))}
+return out.map((a,i)=>{const r=[];a.forEach(m=>{const l=r[r.length-1];let q=m.q;if(l&&l.k==m.k){q+=l.q;r.pop()}q=((q%4)+4)%4;if(q)r.push({k:m.k,q:q==3?-1:q})});
+return{id:"1F2L"+i,m:1,g:"F2L",n:"F2L "+(i+1),a:r.map(m=>m.k+(m.q==2?"2":m.q<0?"'":"")).join(" ")}})}
+B.unshift(...f2lCases());
+const pll=B.filter(z=>z.m==1&&z.g=="PLL");[3,4].forEach(m=>pll.forEach((z,i)=>B.push({...z,m,id:m+"PLL"+i,g:"PLL"})));
+render();
+(async()=>{try{const db=await window.claude?.use("db"),u=await window.claude?.use("user");if(!db||!u)return;const r=db.collection("data/users/"+await u.id()).doc("cubo"),s=await r.get();const d=s.exists?s.data():null;if(d?.s)S=JSON.parse(d.s);ref=r;render()}catch(e){}})();
+</script>
+<main id="extra" hidden><button id="out">Voltar ao início</button>
+<section id="tm"><h1>Embaralhamento e Cronômetro</h1><code id="scr"></code><div id="pv"></div><button id="mix" class="big">Embaralhar</button><button id="clk" class="big clk">0.00</button><p id="sts"></p><p id="hist"></p><button id="undo">Apagar último tempo</button></section>
+<section id="tr"><h1>Treinador</h1><select id="pick" class="big"></select><div id="case" class="alg"></div></section></main>
+<style>.big{display:block;width:100%;margin:10px 0}.clk{font-size:3.5rem;font-weight:700;padding:36px 0;font-variant-numeric:tabular-nums;touch-action:manipulation;user-select:none}</style>
+<script>
+const inv=s=>parse(s).reverse().map(m=>m.k+(m.q==2?"2":m.q<0?"":"'")).join(" ");
+let t0=0,iv=0,scr="",last="";
+const fmt=v=>{const c=Math.round(v*100),m=Math.floor(c/6000),s=((c%6000)/100).toFixed(2);return m?m+":"+s.padStart(5,"0"):s};
+function mix(){const f="RLUDFB",o=[];let a=-1,b=-1;while(o.length<20){const k=Math.random()*6|0,x=k>>1;if(k==a||x==(a>>1)&&x==(b>>1))continue;b=a;a=k;o.push(f[k]+["","'","2"][Math.random()*3|0])}scr=o.join(" ");$("scr").textContent=scr;$("pv").textContent="";live({a:inv(scr),id:"full"},$("pv"),true)}
+function times(){const T=S.t||[],f=fmt,l=T.slice(-5).sort((a,b)=>a-b);$("sts").textContent=T.length?`Melhor: ${f(Math.min(...T))} | Média de 5: ${l.length==5?f((l[1]+l[2]+l[3])/3):"faltam "+(5-l.length)}`:"Toque no número para começar e de novo para parar.";$("hist").textContent=T.slice(-12).reverse().map(f).join("   ")}
+function stop(save,keep){if(!iv)return;clearInterval(iv);iv=0;if(save){const v=(performance.now()-t0)/1000;$("clk").textContent=fmt(v);S.t=[...(S.t||[]),+v.toFixed(2)].slice(-100);persist();times();if(!keep)mix()}}
+$("clk").onclick=()=>{if(iv)return stop(true);t0=performance.now();iv=setInterval(()=>$("clk").textContent=fmt((performance.now()-t0)/1000),30)};
+$("mix").onclick=()=>{stop(false);$("clk").textContent="0.00";mix()};
+$("undo").onclick=()=>{S.t=(S.t||[]).slice(0,-1);persist();times()};
+function live(a,C,timer){const c=el("canvas","",C);c.width=c.height=600;c.style.cssText="touch-action:none;cursor:grab";c.ariaLabel="Cubo 3D: arraste para girar";el("small","Deslize sobre uma peça para virar a camada. Deslize fora do cubo para girar a visão.",C);const msg=el("b","",C);msg.ariaLive="polite";let hit=null,hist=[],played=false;
+let mine,cur2=null,queue=[],ya=-.65,pi=.5,drag=null;
+const paint=()=>{const o=[st,an,yaw,pitch];st=mine;an=cur2;yaw=ya;pitch=pi;draw(c);[st,an,yaw,pitch]=o};
+const load=()=>{if(timer)stop(false);hist=[];played=false;msg.textContent="";const o=st;setup(a.a,a.id);mine=st;st=o;queue=[];cur2=null;paint()};
+const run=()=>{if(cur2||!queue.length)return;const me=cur2={m:queue.shift(),f:0},s=performance.now();const tick=t=>{if(cur2!==me||!c.isConnected)return;me.f=Math.max(0,Math.min(1,(t-s)/300));if(me.f<1){paint();requestAnimationFrame(tick)}else{const o=st;st=mine;turn(me.m,1);st=o;cur2=null;paint();if(!queue.length&&played)check();run()}};requestAnimationFrame(tick)};
+const check=()=>{const F={};const ok=timer?mine.every(s=>(F[s.n]??=s.col)==s.col):mine.every(s=>String(s.p)==String(s.p0)&&String(s.n)==String(s.n0));msg.textContent=ok?"🎉 Resolvido!":"";if(ok){played=false;if(timer)stop(true,true)}};
+const user=m=>{if(timer&&!iv&&!played)$("clk").onclick();played=true;hist.push(m);queue.push(m);run()};
+const at=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*600/b.width,(e.clientY-b.top)*600/b.height]};
+const look=v=>rot(rot(v,1,ya),0,pi);
+const pick=([x,y])=>mine.find(s=>{if(look(s.n)[2]<=0)return false;const a=s.n.findIndex(v=>v),b=(a+1)%3,d=(a+2)%3,P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{const q=s.p.map((w,k)=>w+s.n[k]*.5);q[b]+=u*.5;q[d]+=v*.5;const r=look(q);return[300+r[0]*115,300-r[1]*115]});let inside=false;P.forEach((p,i)=>{const q=P[(i+3)%4];if(p[1]>y!=q[1]>y&&x<(q[0]-p[0])*(y-p[1])/(q[1]-p[1])+p[0])inside=!inside});return inside});
+const swipe=(s,dx,dy)=>{const na=s.n.findIndex(v=>v),pos=s.p.map((w,k)=>w+s.n[k]*.5);let best={v:0};[0,1,2].filter(a=>a!=na).forEach(a=>{const b=(a+1)%3,d=(a+2)%3,t=[0,0,0];t[b]=-pos[d];t[d]=pos[b];const r=look(t),v=(r[0]*dx-r[1]*dy)/(Math.hypot(r[0],r[1])||1);if(Math.abs(v)>Math.abs(best.v))best={v,a}});if(!best.v)return;
+const l=s.p[best.a],k=[["L","M","R"],["D","E","U"],["B","S","F"]][best.a][l+1];user({k,q:Math.sign(best.v)*R[k][2]})};
+c.onpointerdown=e=>{drag=[e.clientX,e.clientY];hit=cur2||queue.length?null:pick(at(e))||null;c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>{drag=null;hit=null};
+c.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(hit){if(Math.hypot(dx,dy)>18){swipe(hit,dx,dy);drag=null;hit=null}return}ya+=dx*.012;pi=Math.max(-1.4,Math.min(1.4,pi+dy*.012));drag=[e.clientX,e.clientY];paint()};
+const row=()=>{const r=el("div","",C);r.className="row";return r},k=row();
+"R R' U U' F F' L L' D D' B B' M M'".split(" ").forEach(n=>el("button",n,k).onclick=()=>parse(n).forEach(user));
+const r=row();el("button","Desfazer",r).onclick=()=>{if(cur2||queue.length||!hist.length)return;const m=hist.pop();queue.push({k:m.k,q:-m.q});run()};if(!timer)el("button","Fazer o algoritmo",r).onclick=()=>{load();queue=parse(a.a);run()};el("button",timer?"Voltar ao embaralhado":"Reiniciar caso",r).onclick=load;load()}
+function train(){const[m,g]=JSON.parse($("pick").value),A=all().filter(a=>a.m==m&&a.g==g),B2=A.length>1?A.filter(a=>a.id!=last):A,a=B2[Math.random()*B2.length|0],C=$("case");C.textContent="";if(!a)return;last=a.id;el("b",a.n,C);live(a,C);el("div","Para montar o caso no seu cubo resolvido:",C);el("code",inv(a.a),C);const sol=el("code",a.a,C);sol.hidden=true;const see=el("button","Mostrar algoritmo",C);see.className="big";see.onclick=()=>sol.hidden=false;const r=el("div","",C);r.className="row";el("span","Seu nível:",r);[0,1,2,3].forEach(n=>{const b=el("button",n,r);b.ariaLabel="Nível "+n;b.className=a.l==n?"on":"";b.onclick=()=>{S.e[a.id]={...S.e[a.id],l:n};a.l=n;persist();render();[...r.querySelectorAll("button")].forEach((z,j)=>z.className=j==n?"on":"")}});const nx=el("button","Próximo caso",C);nx.className="big";nx.onclick=train}
+function mode(t){$("home").hidden=$("app").hidden=true;$("extra").hidden=false;$("tm").hidden=!t;$("tr").hidden=t;scrollTo(0,0);
+if(t){times();mix();return}const P=$("pick"),seen=new Set;P.textContent="";all().forEach(a=>{const v=JSON.stringify([a.m,a.g]);if(!seen.has(v)){seen.add(v);P.add(new Option(M[a.m]+": "+a.g,v))}});train()}
+$("pick").onchange=train;pic($("hero"),"M2 E2 S2",170);$("goT").onclick=()=>mode(true);$("goR").onclick=()=>mode(false);$("out").onclick=()=>{stop(false);show(false)};
+</script><script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body></html>
